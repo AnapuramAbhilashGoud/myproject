@@ -1,0 +1,92 @@
+/* Ensure the body takes up the WHOLE screen */
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    /* FLEXBOX CENTERING */
+    display: flex;
+    justify-content: center; /* Left-Right Middle */
+    align-items: center;     /* Top-Bottom Middle */
+    
+    /* PINK-PURPLE GRADIENT */
+    background: linear-gradient(135deg, #d81b60 0%, #8e24aa 50%, #5e35b1 100%);
+    background-attachment: fixed;
+    font-family: Arial, sans-serif;
+}
+
+/* THE WHITE BOX */
+.login-box {
+    background: #ffffff;
+    width: 380px;
+    padding: 50px 40px;
+    border-radius: 4px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+    text-align: center;
+}
+
+.login-box h1 {
+    color: #333;
+    font-size: 24px;
+    margin-bottom: 35px;
+    letter-spacing: 1px;
+}
+
+/* INPUT STYLES */
+.input-group {
+    position: relative;
+    margin-bottom: 15px;
+}
+
+.input-group i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 15px 15px 15px 45px;
+    background: #f2f2f2;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    box-sizing: border-box; /* Crucial for Oppo phones and smaller screens */
+}
+
+/* CHECKBOX STYLES */
+.options {
+    text-align: left;
+    margin: 15px 0 25px 0;
+}
+
+.options label {
+    color: #888;
+    font-size: 14px;
+}
+
+/* PINK BUTTON */
+.btn-login {
+    width: 100%;
+    padding: 15px;
+    background-color: #d81b60;
+    color: white;
+    border: none;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.btn-login:hover {
+    background-color: #ad1457;
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; }
+body { display: flex; justify-content: center; align-items: center; background: linear-gradient(135deg, #d81b60 0%, #8e24aa 50%, #5e35b1 100%); font-family: Arial, sans-serif; }
+.login-box { background: #ffffff; width: 380px; padding: 50px 40px; border-radius: 4px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4); text-align: center; }
+.input-group { position: relative; margin-bottom: 15px; }
+.btn-login { background: #d81b60; color: #fff; border: none; width: 100%; padding: 12px; cursor: pointer; border-radius: 4px; }
+}

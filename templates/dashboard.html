@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - MedCare</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { margin: 0; display: flex; font-family: 'Segoe UI', sans-serif; background-color: #f8fafc; }
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background-color: #1e293b;
+            color: white;
+            padding: 20px;
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+        }
+        .logo { font-size: 24px; font-weight: bold; margin-bottom: 40px; display: flex; align-items: center; gap: 10px; }
+        .nav-link { display: flex; align-items: center; gap: 12px; padding: 12px; color: #94a3b8; text-decoration: none; border-radius: 8px; margin-bottom: 10px; }
+        .nav-link:hover, .nav-link.active { background-color: #334155; color: white; }
+        .logout-link { margin-top: auto; color: #ef4444; }
+        .main-content { margin-left: 250px; padding: 40px; width: 100%; }
+        .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+        .stat-card { padding: 30px; border-radius: 15px; color: white; display: flex; flex-direction: column; }
+        .stat-card.patients { background: linear-gradient(135deg, #22d3ee, #0ea5e9); }
+        .stat-card.doctors { background: linear-gradient(135deg, #34d399, #10b981); }
+        .stat-card.appointments { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+        .stat-card.medication { background: linear-gradient(135deg, #8b5cf6, #6366f1); }
+        .stat-card.billing { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo"><i class="fas fa-heartbeat"></i> MedCare</div>
+        <a href="{{ url_for('dashboard') }}" class="nav-link active"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="{{ url_for('patients') }}" class="nav-link"><i class="fas fa-user-injured"></i> Patients</a>
+        <a href="{{ url_for('doctors') }}" class="nav-link"><i class="fas fa-user-md"></i> Doctors</a>
+        <a href="{{ url_for('appointments') }}" class="nav-link"><i class="fas fa-calendar-check"></i> Appointments</a>
+        <a href="{{ url_for('post_medication') }}" class="nav-link"><i class="fas fa-notes-medical"></i> Post Medication</a>
+        <a href="{{ url_for('billing') }}" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> Billing</a>
+        <a href="{{ url_for('logout') }}" class="nav-link logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <h2>Dashboard</h2>
+        <div class="stats-grid">
+            <div class="stat-card patients">
+                <span>Total Patients</span>
+                <h1>{{ p_count }}</h1>
+            </div>
+            <div class="stat-card doctors">
+                <span>Total Doctors</span>
+                <h1>{{ d_count }}</h1>
+            </div>
+            <div class="stat-card appointments">
+                <span>Total Appointments</span>
+                <h1>{{ a_count }}</h1>
+            </div>
+            <div class="stat-card medication">
+                <span>Post Medication</span>
+                <h1>{{ m_count }}</h1>
+            </div>
+            <div class="stat-card billing">
+                <span>Total Bills</span>
+                <h1>{{ b_count }}</h1>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

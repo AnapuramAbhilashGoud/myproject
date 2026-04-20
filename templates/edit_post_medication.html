@@ -1,0 +1,36 @@
+<form method="POST">
+    <label>Patient</label>
+    <select name="patient_name">
+        {% for p in patients %}
+        <option value="{{ p.name }}" {% if p.name == record.patient_name %}selected{% endif %}>
+            {{ p.name }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <label>Doctor</label>
+    <select name="doctor_name">
+        {% for d in doctors %}
+        <option value="{{ d.name }}" {% if d.name == record.doctor_name %}selected{% endif %}>
+            {{ d.name }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <label>Medicine</label>
+    <textarea name="medicine">{{ record.medicine }}</textarea>
+
+    <label>Food To Take</label>
+    <textarea name="food_to_take">{{ record.food_to_take }}</textarea>
+
+    <label>Food To Avoid</label>
+    <textarea name="food_to_avoid">{{ record.food_to_avoid }}</textarea>
+
+    <label>Precautions</label>
+    <textarea name="precautions">{{ record.precautions }}</textarea>
+
+    <label>Next Visit</label>
+    <input type="date" name="next_visit_date" value="{{ record.next_visit_date }}">
+
+    <button type="submit">Save Changes</button>
+</form>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Post Medication - MedCare</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f8f9fa; display: flex; }
+        .sidebar {
+            width: 260px; background-color: #1a232e; color: white; padding: 20px;
+            height: 100vh; position: fixed; display: flex; flex-direction: column;
+        }
+        .nav-link { display: flex; align-items: center; gap: 15px; color: #a0aec0; text-decoration: none; padding: 12px; border-radius: 8px; margin-bottom: 5px; }
+        .nav-link.active { background-color: #2d3748; color: #4db8ff; }
+        .logout-link { margin-top: auto; }
+        .main-content { flex: 1; margin-left: 260px; padding: 40px; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .btn-add { background-color: #8b5cf6; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); overflow-y: auto; }
+        .modal-content { background: white; margin: 3% auto; padding: 30px; border-radius: 12px; width: 700px; position: relative; }
+        .close { position: absolute; right: 20px; top: 15px; font-size: 24px; cursor: pointer; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc;
+        }
+        .form-group textarea { min-height: 90px; resize: vertical; }
+        .full-width { grid-column: span 2; }
+        .submit-btn { width: 100%; background: #8b5cf6; color: white; border: none; padding: 12px; border-radius: 8px; margin-top: 20px; cursor: pointer; }
+        .table-container { background: white; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 1100px; }
+        th { background: #fcfcfc; padding: 15px 20px; text-align: left; color: #8a92a6; font-size: 12px; border-bottom: 1px solid #eee; }
+        td { padding: 18px 20px; border-bottom: 1px solid #f8f9fa; color: #4a5568; vertical-align: top; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div style="font-size: 24px; font-weight: bold; color: #4db8ff; margin-bottom: 40px;">
+            <i class="fas fa-heartbeat"></i> MedCare
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="nav-link"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="{{ url_for('patients') }}" class="nav-link"><i class="fas fa-user-injured"></i> Patients</a>
+        <a href="{{ url_for('doctors') }}" class="nav-link"><i class="fas fa-user-md"></i> Doctors</a>
+        <a href="{{ url_for('appointments') }}" class="nav-link"><i class="fas fa-calendar-check"></i> Appointments</a>
+        <a href="{{ url_for('post_medication') }}" class="nav-link active"><i class="fas fa-notes-medical"></i> Post Medication</a>
+        <a href="{{ url_for('billing') }}" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> Billing</a>
+        <a href="{{ url_for('logout') }}" class="nav-link logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>Post Medication Instructions</h1>
+            <button class="btn-add" onclick="showModal()"><i class="fas fa-plus"></i> Add Instructions</button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Medicine</th>
+                        <th>Food To Take</th>
+                        <th>Food To Avoid</th>
+                        <th>Precautions</th>
+                        <th>Next Visit</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in records %}
+                    <tr>
+                        <td>PM{{ r.id }}</td>
+                        <td>{{ r.patient_name }}</td>
+                        <td>{{ r.doctor_name }}</td>
+                        <td>{{ r.medicine }}</td>
+                        <td>{{ r.food_to_take }}</td>
+                        <td>{{ r.food_to_avoid }}</td>
+                        <td>{{ r.precautions }}</td>
+                        <td>{{ r.next_visit_date }}</td>
+                       <td>
+    <a href="{{ url_for('edit_post_medication', id=r.id) }}"
+       style="color:blue; text-decoration:none;">Edit</a>
+    <br><br>
+    <a href="{{ url_for('delete_post_medication', id=r.id) }}"
+       style="color:red; text-decoration:none;"
+       onclick="return confirm('Delete this instruction?')">Delete</a>
+</td>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="pmModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="hideModal()">&times;</span>
+            <h2>Add Post Medication Instructions</h2>
+
+            <form method="POST">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Patient Name</label>
+                        <select name="patient_name" required>
+                            <option value="">Select Patient</option>
+                            {% for p in patients %}
+                            <option value="{{ p.name }}">{{ p.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Doctor Name</label>
+                        <select name="doctor_name" required>
+                            <option value="">Select Doctor</option>
+                            {% for d in doctors %}
+                            <option value="{{ d.name }}">{{ d.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Medicine</label>
+                        <textarea name="medicine" required placeholder="Paracetamol 500mg twice daily after food"></textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Food To Take</label>
+                        <textarea name="food_to_take" required></textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Food To Avoid</label>
+                        <textarea name="food_to_avoid" required></textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Precautions</label>
+                        <textarea name="precautions" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Next Visit Date</label>
+                        <input type="date" name="next_visit_date">
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">Save Instructions</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showModal() {
+            document.getElementById("pmModal").style.display = "block";
+        }
+        function hideModal() {
+            document.getElementById("pmModal").style.display = "none";
+        }
+        window.onclick = function(event) {
+            const modal = document.getElementById("pmModal");
+            if (event.target === modal) modal.style.display = "none";
+        };
+    </script>
+</body>
+</html>

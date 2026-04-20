@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Patients - MedCare</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f8f9fa; display: flex; }
+        .sidebar {
+            width: 260px; background-color: #1a232e; color: white; padding: 20px;
+            height: 100vh; position: fixed; display: flex; flex-direction: column;
+        }
+        .nav-link { display: flex; align-items: center; gap: 15px; color: #a0aec0; text-decoration: none; padding: 12px; border-radius: 8px; margin-bottom: 5px; }
+        .nav-link.active { background-color: #2d3748; color: #4db8ff; }
+        .logout-link { margin-top: auto; }
+        .main-content { flex: 1; margin-left: 260px; padding: 40px; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .search-box { display: flex; align-items: center; background: white; border: 1px solid #ddd; border-radius: 8px; padding: 8px 15px; width: 350px; }
+        .btn-add { background-color: #22b8cf; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+        .modal-content { background: white; margin: 5% auto; padding: 30px; border-radius: 12px; width: 550px; position: relative; }
+        .close { position: absolute; right: 20px; top: 15px; font-size: 24px; cursor: pointer; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group input, .form-group select { padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc; }
+        .submit-btn { width: 100%; background: #22b8cf; color: white; border: none; padding: 12px; border-radius: 8px; margin-top: 20px; cursor: pointer; }
+        .table-container { background: white; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #fcfcfc; padding: 15px 20px; text-align: left; color: #8a92a6; font-size: 12px; border-bottom: 1px solid #eee; }
+        td { padding: 18px 20px; border-bottom: 1px solid #f8f9fa; color: #4a5568; }
+        .action-btns { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div style="font-size: 24px; font-weight: bold; color: #4db8ff; margin-bottom: 40px;">
+            <i class="fas fa-heartbeat"></i> MedCare
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="nav-link"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="{{ url_for('patients') }}" class="nav-link active"><i class="fas fa-user-injured"></i> Patients</a>
+        <a href="{{ url_for('doctors') }}" class="nav-link"><i class="fas fa-user-md"></i> Doctors</a>
+        <a href="{{ url_for('appointments') }}" class="nav-link"><i class="fas fa-calendar-check"></i> Appointments</a>
+        <a href="{{ url_for('post_medication') }}" class="nav-link"><i class="fas fa-notes-medical"></i> Post Medication</a>
+        <a href="{{ url_for('billing') }}" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> Billing</a>
+        <a href="{{ url_for('logout') }}" class="nav-link logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>Patients</h1>
+            <div style="display: flex; gap: 15px;">
+                <div class="search-box">
+                    <i class="fas fa-search" style="color:#a0aec0;"></i>
+                    <input type="text" id="srch" placeholder="Search by name..." onkeyup="searchTable()" style="border:none; outline:none; margin-left:10px; width:100%;">
+                </div>
+                <button class="btn-add" onclick="showModal()"><i class="fas fa-plus"></i> Add Patient</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="pTable">
+                <thead>
+                    <tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Disease</th><th>Phone</th><th style="text-align:center;">Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for p in patients %}
+                    <tr>
+                        <td style="color:#a0aec0;">P00{{ p.id }}</td>
+                        <td><strong>{{ p.name }}</strong></td>
+                        <td>{{ p.age }}</td>
+                        <td>{{ p.gender }}</td>
+                        <td>{{ p.disease }}</td>
+                        <td>+91-{{ p.phone }}</td>
+                        <td class="action-btns">
+                            <a href="{{ url_for('edit_patient', id=p.id) }}" style="color:#4a5568;"><i class="fas fa-pen"></i></a>
+                            <a href="{{ url_for('delete_patient', id=p.id) }}" style="color:#e03131;" onclick="return confirm('Delete record?')"><i class="fas fa-trash-alt"></i></a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="pModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="hideModal()">&times;</span>
+            <h2>Add Patient</h2>
+            <form method="POST">
+                <div class="form-grid">
+                    <div class="form-group"><label>Name</label><input type="text" name="name" required></div>
+                    <div class="form-group"><label>Age</label><input type="number" name="age" required></div>
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select name="gender">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Disease</label><input type="text" name="disease" required></div>
+                    <div class="form-group"><label>Phone</label><input type="text" name="phone"></div>
+                    <div class="form-group"><label>Address</label><input type="text" name="address"></div>
+                </div>
+                <button type="submit" class="submit-btn">Add Patient</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showModal() {
+            document.getElementById("pModal").style.display = "block";
+        }
+        function hideModal() {
+            document.getElementById("pModal").style.display = "none";
+        }
+        function searchTable() {
+            const input = document.getElementById("srch").value.toLowerCase();
+            const rows = document.querySelectorAll("#pTable tbody tr");
+            rows.forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(input) ? "" : "none";
+            });
+        }
+        window.onclick = function(event) {
+            const modal = document.getElementById("pModal");
+            if (event.target === modal) modal.style.display = "none";
+        };
+    </script>
+</body>
+</html>

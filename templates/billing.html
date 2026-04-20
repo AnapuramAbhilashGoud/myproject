@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Billing - MedCare</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f5f6fa; display: flex; }
+        .sidebar {
+            width: 260px; background-color: #1a232e; color: white; padding: 20px;
+            height: 100vh; position: fixed; display: flex; flex-direction: column;
+        }
+        .nav-link { display: flex; align-items: center; gap: 12px; color: #a0aec0; text-decoration: none; padding: 12px; border-radius: 8px; margin-bottom: 8px; }
+        .nav-link.active { background-color: #2d3748; color: #4db8ff; }
+        .logout-link { margin-top: auto; }
+        .main-content { flex: 1; margin-left: 260px; padding: 40px; }
+        .header { display: flex; justify-content: space-between; align-items: center; }
+        .btn-add { background-color: #f43f5e; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; }
+        .table-container { margin-top: 20px; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 15px; border-bottom: 1px solid #eee; text-align: left; }
+        .status-paid { color: green; font-weight: bold; }
+        .status-pending { color: orange; font-weight: bold; }
+        .action-btn { margin-right: 10px; font-size: 16px; text-decoration: none; }
+        .edit-btn { color: #22b8cf; }
+        .delete-btn { color: red; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+        .modal-content { background: white; padding: 25px; width: 400px; margin: 100px auto; border-radius: 10px; }
+        .form-group { margin-bottom: 12px; display: flex; flex-direction: column; }
+        input, select { padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+        .save-btn { width: 100%; background: #f43f5e; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2 style="color:#4db8ff;">🏥 MedCare</h2><br>
+    <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+    <a href="{{ url_for('patients') }}" class="nav-link">Patients</a>
+    <a href="{{ url_for('doctors') }}" class="nav-link">Doctors</a>
+    <a href="{{ url_for('appointments') }}" class="nav-link">Appointments</a>
+    <a href="{{ url_for('post_medication') }}" class="nav-link">Post Medication</a>
+    <a href="{{ url_for('billing') }}" class="nav-link active">Billing</a>
+    <a href="{{ url_for('logout') }}" class="nav-link logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</div>
+
+<div class="main-content">
+    <div class="header">
+        <h1>Billing & Invoices</h1>
+        <button class="btn-add" onclick="openModal()">+ Generate Bill</button>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Inv ID</th>
+                    <th>Patient</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bill in bills %}
+                <tr>
+                    <td>#{{ bill.id }}</td>
+                    <td><strong>{{ bill.patient_name }}</strong></td>
+                    <td>₹{{ bill.amount }}</td>
+                    <td>{{ bill.payment_method }}</td>
+                    <td>
+                        <span class="status-{{ bill.payment_status.lower() }}">
+                            {{ bill.payment_status }}
+                        </span>
+                    </td>
+                    <td>{{ bill.date }}</td>
+                    <td>
+                        <a href="{{ url_for('edit_bill', id=bill.id) }}" class="action-btn edit-btn">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{{ url_for('delete_bill', id=bill.id) }}" class="action-btn delete-btn"
+                           onclick="return confirm('Delete bill?')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <span onclick="closeModal()" style="float:right; cursor:pointer;">&times;</span>
+        <h3>New Bill</h3><br>
+
+        <form method="POST">
+            <div class="form-group">
+                <label>Patient</label>
+                <select name="patient_name" required>
+                    {% for p in patients %}
+                    <option value="{{ p.name }}">{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Amount</label>
+                <input type="number" name="amount" required>
+            </div>
+
+            <div class="form-group">
+                <label>Payment Method</label>
+                <select name="payment_method" required>
+                    <option value="Cash">Cash</option>
+                    <option value="UPI/Online">UPI/Online</option>
+                    <option value="Card">Card</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Payment Status</label>
+                <select name="payment_status" required>
+                    <option value="Paid">Paid</option>
+                    <option value="Pending">Pending</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date" name="date">
+            </div>
+
+            <button type="submit" class="save-btn">Save Bill</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openModal() {
+        document.getElementById("modal").style.display = "block";
+    }
+    function closeModal() {
+        document.getElementById("modal").style.display = "none";
+    }
+    window.onclick = function(event) {
+        const modal = document.getElementById("modal");
+        if (event.target === modal) modal.style.display = "none";
+    };
+</script>
+</body>
+</html>

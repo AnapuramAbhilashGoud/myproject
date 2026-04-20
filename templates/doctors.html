@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Doctors - MedCare</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f8f9fa; display: flex; }
+        .sidebar {
+            width: 260px; background-color: #1a232e; color: white; padding: 20px;
+            height: 100vh; position: fixed; display: flex; flex-direction: column;
+        }
+        .nav-link { display: flex; align-items: center; gap: 15px; color: #a0aec0; text-decoration: none; padding: 12px; border-radius: 8px; margin-bottom: 5px; }
+        .nav-link.active { background-color: #2d3748; color: #4db8ff; }
+        .logout-link { margin-top: auto; }
+        .main-content { flex: 1; margin-left: 260px; padding: 40px; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .search-box { display: flex; align-items: center; background: white; border: 1px solid #ddd; border-radius: 8px; padding: 8px 15px; width: 350px; }
+        .btn-add { background-color: #31c48d; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+        .modal-content { background: white; margin: 5% auto; padding: 30px; border-radius: 12px; width: 550px; position: relative; }
+        .close { position: absolute; right: 20px; top: 15px; font-size: 24px; cursor: pointer; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .form-group label { font-size: 13px; font-weight: 600; color: #4a5568; }
+        .form-group input { padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc; margin-top: 5px; width:100%; }
+        .table-container { background: white; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #fcfcfc; padding: 15px 20px; text-align: left; color: #8a92a6; font-size: 12px; border-bottom: 1px solid #eee; }
+        td { padding: 18px 20px; border-bottom: 1px solid #f8f9fa; color: #4a5568; }
+        .action-btns { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div style="font-size: 24px; font-weight: bold; color: #4db8ff; margin-bottom: 40px;"><i class="fas fa-heartbeat"></i> MedCare</div>
+        <a href="{{ url_for('dashboard') }}" class="nav-link"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="{{ url_for('patients') }}" class="nav-link"><i class="fas fa-user-injured"></i> Patients</a>
+        <a href="{{ url_for('doctors') }}" class="nav-link active"><i class="fas fa-stethoscope"></i> Doctors</a>
+        <a href="{{ url_for('appointments') }}" class="nav-link"><i class="fas fa-calendar-check"></i> Appointments</a>
+        <a href="{{ url_for('post_medication') }}" class="nav-link"><i class="fas fa-notes-medical"></i> Post Medication</a>
+        <a href="{{ url_for('billing') }}" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> Billing</a>
+        <a href="{{ url_for('logout') }}" class="nav-link logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>Doctors</h1>
+            <div style="display: flex; gap: 15px;">
+                <div class="search-box">
+                    <i class="fas fa-search" style="color:#a0aec0;"></i>
+                    <input type="text" id="dsrch" placeholder="Search by specialization..." onkeyup="searchDoctors()" style="border:none; outline:none; margin-left:10px; width:100%;">
+                </div>
+                <button class="btn-add" onclick="openDModal()"><i class="fas fa-plus"></i> Add Doctor</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="docTable">
+                <thead>
+                    <tr><th>ID</th><th>Name</th><th>Specialization</th><th>Experience</th><th>Phone</th><th style="text-align:center;">Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for d in doctors %}
+                    <tr>
+                        <td style="color:#a0aec0;">D00{{ d.id }}</td>
+                        <td><strong>{{ d.name }}</strong></td>
+                        <td>{{ d.spec }}</td>
+                        <td>{{ d.experience }}</td>
+                        <td>+91-{{ d.phone }}</td>
+                        <td class="action-btns">
+                            <a href="{{ url_for('edit_doctor', id=d.id) }}" style="color:#4a5568;"><i class="fas fa-pen"></i></a>
+                            <a href="{{ url_for('delete_doctor', id=d.id) }}" style="color:#e03131;" onclick="return confirm('Delete record?')"><i class="fas fa-trash-alt"></i></a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="dModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeDModal()">&times;</span>
+            <h2>Add Doctor</h2>
+            <form method="POST">
+                <div class="form-grid">
+                    <div class="form-group"><label>Name</label><input type="text" name="name" placeholder="Dr. Rajesh Nair" required></div>
+                    <div class="form-group"><label>Specialization</label><input type="text" name="spec" placeholder="Neurology" required></div>
+                    <div class="form-group"><label>Experience</label><input type="text" name="experience" placeholder="8 years"></div>
+                    <div class="form-group"><label>Phone</label><input type="text" name="phone" placeholder="9876543210"></div>
+                </div>
+                <button type="submit" class="btn-add" style="margin-top:20px; width:100%;">Add Doctor</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openDModal() {
+            document.getElementById("dModal").style.display = "block";
+        }
+        function closeDModal() {
+            document.getElementById("dModal").style.display = "none";
+        }
+        function searchDoctors() {
+            const input = document.getElementById("dsrch").value.toLowerCase();
+            const rows = document.querySelectorAll("#docTable tbody tr");
+            rows.forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(input) ? "" : "none";
+            });
+        }
+        window.onclick = function(event) {
+            const modal = document.getElementById("dModal");
+            if (event.target === modal) modal.style.display = "none";
+        };
+    </script>
+</body>
+</html>

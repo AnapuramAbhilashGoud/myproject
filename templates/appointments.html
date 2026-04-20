@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Appointments - MedCare</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f8f9fa; display: flex; }
+        .sidebar {
+            width: 260px; background-color: #1a232e; color: white; padding: 20px;
+            height: 100vh; position: fixed; display: flex; flex-direction: column;
+        }
+        .nav-link {
+            display: flex; align-items: center; gap: 15px; color: #a0aec0;
+            text-decoration: none; padding: 12px; border-radius: 8px; margin-bottom: 5px;
+        }
+        .nav-link.active { background-color: #2d3748; color: #4db8ff; }
+        .logout-link { margin-top: auto; }
+        .main-content { flex: 1; margin-left: 260px; padding: 40px; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .btn-add {
+            background-color: #f59e0b; color: white; border: none; padding: 12px 24px;
+            border-radius: 8px; cursor: pointer; font-weight: 600;
+        }
+        .modal {
+            display: none; position: fixed; z-index: 1000; left: 0; top: 0;
+            width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background: white; margin: 5% auto; padding: 30px; border-radius: 12px;
+            width: 550px; position: relative;
+        }
+        .close { position: absolute; right: 20px; top: 15px; font-size: 24px; cursor: pointer; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group input, .form-group select {
+            padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc;
+        }
+        .full-width { grid-column: 1 / span 2; }
+        .submit-btn {
+            width: 100%; background: #f59e0b; color: white; border: none;
+            padding: 12px; border-radius: 8px; margin-top: 20px; cursor: pointer;
+        }
+        .table-container {
+            background: white; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            background: #fcfcfc; padding: 15px 20px; text-align: left; color: #8a92a6;
+            font-size: 12px; border-bottom: 1px solid #eee;
+        }
+        td { padding: 18px 20px; border-bottom: 1px solid #f8f9fa; color: #4a5568; }
+        .flash-message {
+            padding: 12px 16px; border-radius: 8px; margin-bottom: 20px;
+            background: #e6ffed; color: #156c2f;
+        }
+        .flash-danger {
+            background: #ffe6e6;
+            color: #b42318;
+        }
+        .flash-warning {
+            background: #fff7e6;
+            color: #b26a00;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div style="font-size: 24px; font-weight: bold; color: #4db8ff; margin-bottom: 40px;">
+            <i class="fas fa-heartbeat"></i> MedCare
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="nav-link"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="{{ url_for('patients') }}" class="nav-link"><i class="fas fa-user-injured"></i> Patients</a>
+        <a href="{{ url_for('doctors') }}" class="nav-link"><i class="fas fa-user-md"></i> Doctors</a>
+        <a href="{{ url_for('appointments') }}" class="nav-link active"><i class="fas fa-calendar-check"></i> Appointments</a>
+        <a href="{{ url_for('post_medication') }}" class="nav-link"><i class="fas fa-notes-medical"></i> Post Medication</a>
+        <a href="{{ url_for('billing') }}" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> Billing</a>
+        <a href="{{ url_for('logout') }}" class="nav-link logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>Appointments</h1>
+            <button class="btn-add" onclick="showModal()"><i class="fas fa-plus"></i> Add Appointment</button>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {% if category == 'danger' %}flash-danger{% elif category == 'warning' %}flash-warning{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient Name</th>
+                        <th>Doctor Name</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in appointments %}
+                    <tr>
+                        <td>A00{{ a.id }}</td>
+                        <td>{{ a.p_name }}</td>
+                        <td>{{ a.d_name }}</td>
+                        <td>{{ a.date }}</td>
+                        <td>{{ a.time }}</td>
+                        <td>{{ a.phone if a.phone else '-' }}</td>
+                        <td>{{ a.status }}</td>
+                        <td>
+    <a href="{{ url_for('edit_appointment', id=a.id) }}"
+       style="color:green; text-decoration:none; margin-right:12px;">
+        Edit
+    </a>
+
+    <a href="{{ url_for('delete_appointment', id=a.id) }}"
+       class="delete-link"
+       onclick="return confirm('Delete appointment?')">
+        Delete
+    </a>
+</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="aModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="hideModal()">&times;</span>
+            <h2>Add Appointment</h2>
+            <form method="POST">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Patient Name</label>
+                        <select name="p_name" required>
+                            <option value="">Select Patient</option>
+                            {% for p in patients %}
+                            <option value="{{ p.name }}">{{ p.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Doctor Name</label>
+                        <select name="d_name" required>
+                            <option value="">Select Doctor</option>
+                            {% for d in doctors %}
+                            <option value="{{ d.name }}">{{ d.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" name="date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Time</label>
+                        <input type="time" name="time" required>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>WhatsApp Number</label>
+                        <input type="text" name="phone" placeholder="WhatsApp Number (+91xxxxxxxxxx)">
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">Book Appointment</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showModal() {
+            document.getElementById("aModal").style.display = "block";
+        }
+        function hideModal() {
+            document.getElementById("aModal").style.display = "none";
+        }
+        window.onclick = function(event) {
+            const modal = document.getElementById("aModal");
+            if (event.target === modal) modal.style.display = "none";
+        };
+    </script>
+</body>
+</html>

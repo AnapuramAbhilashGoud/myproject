@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Doctor - MedCare</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f8f9fa; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 500px; }
+        .form-group { margin-bottom: 15px; }
+        label { font-size: 14px; font-weight: 600; color: #4a5568; display: block; margin-bottom: 5px; }
+        input { padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; width: 100%; }
+        .btn-save { background: #22b8cf; color: white; border: none; padding: 15px; width: 100%; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Edit Doctor</h2><br>
+        <form method="POST">
+            <div class="form-group">
+                <label>Doctor Name</label>
+                <input type="text" name="name" value="{{ doctor.name }}" required>
+            </div>
+            <div class="form-group">
+                <label>Specialization</label>
+                <input type="text" name="spec" value="{{ doctor.spec }}" required>
+            </div>
+            <div class="form-group">
+                <label>Experience</label>
+                <input type="text" name="experience" value="{{ doctor.experience }}">
+            </div>
+            <div class="form-group">
+                <label>Phone</label>
+                <input type="text" name="phone" value="{{ doctor.phone }}">
+            </div>
+
+            <button type="submit" class="btn-save">Update Doctor</button>
+            <a href="{{ url_for('doctors') }}" style="display:block; text-align:center; margin-top:15px; color:#aaa; text-decoration:none;">Cancel</a>
+        </form>
+    </div>
+</body>
+</html>
